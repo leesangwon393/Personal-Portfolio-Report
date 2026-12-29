@@ -416,14 +416,23 @@ def build_reports(portfolio: dict[str, float], risk_result: dict) -> list[dict]:
     return reports
 
 
+def analyze_positions(
+    positions: dict[str, float],
+    prices: dict[str, float],
+    metrics_df: pd.DataFrame,
+) -> tuple[dict[str, float], dict]:
+    weights, allocation, total_value = positions_to_weights(positions, prices)
+    result = format_result(weights, metrics_df, allocation, total_value)
+    return weights, result
+
+
 @app.route("/")
 def index():
     metrics_df = load_metrics()
     default_positions = parse_portfolio(DEFAULT_PORTFOLIO)
     prices = {ticker: DEMO_PRICES[ticker] for ticker in default_positions}
     price_warning = "Initial dashboard uses demo prices. Click Analyze to fetch live prices."
-    default_weights, allocation, total_value = positions_to_weights(default_positions, prices)
-    result = format_result(default_weights, metrics_df, allocation, total_value)
+    default_weights, result = analyze_positions(default_positions, prices, metrics_df)
     result["price_warning"] = price_warning
     reports = build_reports(default_weights, result)
     top_market = (
@@ -432,7 +441,6 @@ def index():
         .round(4)
         .to_dict(orient="records")
     )
-    tickers = metrics_df["Ticker"].sort_values().tolist()
     ticker_options = (
         metrics_df[["Ticker", "Sector"]]
         .drop_duplicates()
@@ -449,7 +457,7 @@ def index():
         ticker_options_json=json.dumps(ticker_options),
         wallstreet=load_wallstreet(),
         top_market=top_market,
-        ticker_count=len(tickers),
+        ticker_count=len(metrics_df),
     )
 
 
@@ -460,8 +468,7 @@ def analyze():
     try:
         positions = parse_portfolio(raw)
         prices, used_demo = get_latest_prices(list(positions), allow_demo=False)
-        portfolio, allocation, total_value = positions_to_weights(positions, prices)
-        result = format_result(portfolio, load_metrics(), allocation, total_value)
+        portfolio, result = analyze_positions(positions, prices, load_metrics())
         result["price_warning"] = (
             "Demo prices were used." if used_demo else "Live prices updated."
         )
