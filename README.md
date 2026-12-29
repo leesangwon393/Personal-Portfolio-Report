@@ -1,17 +1,29 @@
 # Personal Portfolio Report
 
-주식 포트폴리오를 입력하면 최신 가격, 뉴스, 재무 지표를 가져와 사용자 투자 성향을 분류하고 종목별 리포트를 생성하는 end-to-end Flask 대시보드입니다.
+종목과 수량을 입력하면 시장 가치, 종목 비중, 섹터 집중도와 종목별 뉴스·재무 지표를 보여주는 Flask 대시보드입니다. 변동성, 최대 낙폭(MDD), 베타, 집중도(HHI)를 종합해 포트폴리오의 위험 유형을 분류합니다.
 
-## 주요 기능
+**결과물** · 예시 포트폴리오의 배분과 위험 지표를 한 화면에 표시하고, 보유 종목별 리포트를 생성합니다. [대시보드와 리포트 화면](#preview)
 
-- 보유 종목과 수량 입력
-- Yahoo Finance 기반 실시간 가격 조회
-- Yahoo Finance RSS 기반 최신 뉴스 조회
-- yfinance 기반 종목별 재무 지표 조회
-- 변동성, 베타, MDD, HHI 기반 사용자 성향 분류
-- 포트폴리오 시장 가치, 종목 비중, 섹터 집중도 계산
-- 투자 성향과 종목별 지표를 반영한 맞춤형 리포트 생성
-- 크롤링, 뉴스 DB 구축, 재무 지표 업데이트, 모델 추론용 Python 스크립트 포함
+## 실행
+
+저장소 루트에서 Python 가상 환경을 만들고 실행합니다.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python app.py
+```
+
+[로컬 대시보드](http://127.0.0.1:5000)에서 `AAPL 10, MSFT 8, NVDA 4, AMZN 6`처럼 입력한 뒤 **Analyze**를 누릅니다. 초기 화면은 예시 가격으로 계산합니다. **Analyze**는 Yahoo Finance에서 가격을 조회하므로 인터넷 연결이 필요합니다. 기본 대시보드는 별도 API 키 없이 실행됩니다.
+
+`POST /api/analyze`로도 같은 분석 결과를 JSON으로 받을 수 있습니다.
+
+```bash
+curl -X POST http://127.0.0.1:5000/api/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"portfolio":"AAPL 10, MSFT 8"}'
+```
 
 ## Preview
 
@@ -35,23 +47,6 @@
 ├── model_inference.py             # Optional local LoRA report inference
 └── requirements.txt
 ```
-
-## 실행 방법
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python3 app.py
-```
-
-브라우저에서 아래 주소로 접속합니다.
-
-```text
-http://127.0.0.1:5000
-```
-
-초기 화면은 데모 포트폴리오를 보여주고, `Analyze` 버튼을 누르면 입력한 포트폴리오 기준으로 최신 가격, 뉴스, 재무 지표를 다시 조회합니다.
 
 ## Environment
 
